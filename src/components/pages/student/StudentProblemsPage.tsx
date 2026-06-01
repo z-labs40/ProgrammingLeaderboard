@@ -9,16 +9,6 @@ export default function StudentProblemsPage() {
   const { problems, solveProblem } = useStudent();
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
-  const [highlightedProblemId, setHighlightedProblemId] = useState<number | null>(null);
-
-  const handlePickOne = () => {
-    const unsolvedProblems = problems.filter(p => p.status !== "Solved");
-    if (unsolvedProblems.length === 0) return;
-    const randomProblem = unsolvedProblems[Math.floor(Math.random() * unsolvedProblems.length)];
-    setHighlightedProblemId(randomProblem.id);
-    setTimeout(() => setHighlightedProblemId(null), 3000);
-  };
-
   const filteredProblems = activeFilter 
     ? problems.filter(p => p.difficulty === activeFilter || p.status === activeFilter)
     : problems;
@@ -78,14 +68,6 @@ export default function StudentProblemsPage() {
               </motion.div>
             )}
           </AnimatePresence>
-
-          <button 
-            onClick={handlePickOne}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-colors shadow-sm"
-          >
-            <Play className="h-4 w-4" />
-            Pick One
-          </button>
         </div>
       </div>
 
@@ -121,11 +103,7 @@ export default function StudentProblemsPage() {
               {filteredProblems.map((problem) => (
                 <tr 
                   key={problem.id} 
-                  className={`group cursor-pointer transition-all duration-500 ${
-                    highlightedProblemId === problem.id 
-                      ? "bg-indigo-50 dark:bg-indigo-900/30 ring-2 ring-inset ring-indigo-500" 
-                      : "hover:bg-gray-50 dark:hover:bg-gray-900/50"
-                  }`}
+                  className="group cursor-pointer transition-colors hover:bg-gray-50 dark:hover:bg-gray-900/50"
                 >
                   <td className="px-6 py-4">
                     {problem.status === "Solved" && <CheckCircle2 className="h-5 w-5 text-green-500" />}

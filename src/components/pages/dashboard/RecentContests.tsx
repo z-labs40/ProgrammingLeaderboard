@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { recentContests } from "@/lib/mockData";
 import { ExternalLink, CalendarDays, Users, FilterX } from "lucide-react";
 
-export default function RecentContests() {
+interface RecentContestsProps {
+  recentContests?: any[];
+  isLoading?: boolean;
+}
+
+export default function RecentContests({ recentContests = [], isLoading = false }: RecentContestsProps) {
   const [filter, setFilter] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
 
@@ -36,7 +40,10 @@ export default function RecentContests() {
       </div>
 
       <div className="space-y-4">
-        {displayContests.map((contest) => (
+        {isLoading ? (
+          <div className="py-8 text-center text-gray-500">Loading recent contests...</div>
+        ) : (
+          displayContests.map((contest) => (
           <div
             key={contest.id}
             className="group flex items-start justify-between rounded-xl border border-gray-100 p-4 transition-all hover:border-indigo-100 hover:bg-indigo-50/50 dark:border-gray-800 dark:hover:border-indigo-500/20 dark:hover:bg-indigo-500/5"
@@ -68,14 +75,14 @@ export default function RecentContests() {
                 <span>{contest.participants} college participants</span>
               </div>
             </div>
-            <button className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-50 text-gray-400 transition-colors hover:bg-indigo-600 hover:text-white dark:bg-gray-900 dark:hover:bg-indigo-600">
+            <a href={contest.link || "#"} target="_blank" rel="noopener noreferrer" className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-50 text-gray-400 transition-colors hover:bg-indigo-600 hover:text-white dark:bg-gray-900 dark:hover:bg-indigo-600">
               <ExternalLink className="h-4 w-4" />
-            </button>
+            </a>
           </div>
-        ))}
+        )))}
       </div>
       
-      {displayContests.length === 0 && (
+      {!isLoading && displayContests.length === 0 && (
         <div className="flex flex-col items-center justify-center py-8 text-center">
           <p className="text-sm text-gray-500 dark:text-gray-400">No contests found for this platform.</p>
         </div>

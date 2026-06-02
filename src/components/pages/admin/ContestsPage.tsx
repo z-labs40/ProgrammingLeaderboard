@@ -1,8 +1,29 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import RecentContests from "@/components/pages/dashboard/RecentContests";
-import { upcomingContests } from "@/lib/mockData";
 import { CalendarDays, ExternalLink, Users } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 
 export default function ContestsPage() {
+  const [upcoming, setUpcoming] = useState<any[]>([]);
+  const [recent, setRecent] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchContests = async () => {
+      try {
+        const data = await apiFetch("/contests");
+        setUpcoming(data.filter((c: any) => c.type === "UPCOMING"));
+        setRecent(data.filter((c: any) => c.type === "RECENT"));
+      } catch (error) {
+        console.error("Failed to fetch contests", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchContests();
+  }, []);
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
@@ -15,7 +36,7 @@ export default function ContestsPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <RecentContests />
+        <RecentContests recentContests={recent} isLoading={isLoading} />
         
         <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-950 flex flex-col">
           <div className="mb-6 flex items-center justify-between">
@@ -25,7 +46,12 @@ export default function ContestsPage() {
           </div>
 
           <div className="space-y-4">
-            {upcomingContests.map((contest) => (
+            {isLoading ? (
+              <div className="py-8 text-center text-gray-500">Loading upcoming contests...</div>
+            ) : upcoming.length === 0 ? (
+              <div className="py-8 text-center text-gray-500">No upcoming contests scheduled.</div>
+            ) : (
+              upcoming.map((contest) => (
               <div
                 key={contest.id}
                 className="group flex items-start justify-between rounded-xl border border-gray-100 p-4 transition-all hover:border-indigo-100 hover:bg-indigo-50/50 dark:border-gray-800 dark:hover:border-indigo-500/20 dark:hover:bg-indigo-500/5"
@@ -56,11 +82,11 @@ export default function ContestsPage() {
                     <span>{contest.registered} registered</span>
                   </div>
                 </div>
-                <button className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-50 text-gray-400 transition-colors hover:bg-indigo-600 hover:text-white dark:bg-gray-900 dark:hover:bg-indigo-600">
+                <a href={contest.link || "#"} target="_blank" rel="noopener noreferrer" className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-50 text-gray-400 transition-colors hover:bg-indigo-600 hover:text-white dark:bg-gray-900 dark:hover:bg-indigo-600">
                   <ExternalLink className="h-4 w-4" />
-                </button>
+                </a>
               </div>
-            ))}
+            )))}
           </div>
         </div>
       </div>

@@ -6,8 +6,12 @@ import { useStudent } from "@/hooks/useStudent";
 import { useState } from "react";
 
 export default function StudentDashboard() {
-  const { profile, timeline } = useStudent();
+  const { profile, timeline, loading } = useStudent();
   const [isRegistered, setIsRegistered] = useState(false);
+
+  if (loading || !profile) {
+    return <div className="p-12 text-center text-gray-500">Loading your dashboard...</div>;
+  }
   const stats = [
     { name: "Global Rank", value: "#142", icon: Trophy, color: "text-yellow-500", bg: "bg-yellow-500/10" },
     { name: "Problems Solved", value: profile.solvedCount.toString(), icon: Code2, color: "text-blue-500", bg: "bg-blue-500/10" },

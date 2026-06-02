@@ -1,53 +1,108 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Plus, Search, MoreHorizontal, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-
-// Mock initial data
-const initialStudents = [
-  { id: "1", name: "Alice Johnson", rollNumber: "CS-2023-001", department: "Computer Science", email: "alice.j@coderank.com", status: "Active", score: 1850, rating: 1850, rank: 1, platforms: { leetcode: "alice_codes", codeforces: "alicej", hackerrank: "alice" } },
-  { id: "2", name: "Bob Smith", rollNumber: "CS-2023-002", department: "Computer Science", email: "bob.s@coderank.com", status: "Active", score: 1720, rating: 1720, rank: 2, platforms: { leetcode: "bob_smith", codeforces: "bob_s", hackerrank: "bob" } },
-  { id: "3", name: "Charlie Davis", rollNumber: "IT-2023-014", department: "Information Tech", email: "charlie.d@coderank.com", status: "Inactive", score: 1450, rating: 1450, rank: 3, platforms: { leetcode: "charlie_d", codeforces: "charlie_cf", hackerrank: "charlied" } },
-];
+import { apiFetch } from "@/lib/api";
 
 export default function StudentsPage() {
-  const [students, setStudents] = useState(initialStudents);
+  const [students, setStudents] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  
   const [newStudent, setNewStudent] = useState({ 
     name: "", rollNumber: "", department: "", email: "", 
     platforms: { leetcode: "", codeforces: "", hackerrank: "" } 
   });
   const [editingStudent, setEditingStudent] = useState<any>(null);
 
-  const handleAddStudent = (e: React.FormEvent) => {
+  useEffect(() => {
+    fetchStudents();
+  }, []);
+
+  const fetchStudents = async () => {
+    try {
+      setIsLoading(true);
+      const data = await apiFetch("/students");
+      setStudents(data);
+    } catch (error) {
+      console.error("Failed to fetch students", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleAddStudent = async (e: React.FormEvent) => {
     e.preventDefault();
-    const student = {
-      ...newStudent,
-      id: Date.now().toString(),
-      status: "Active",
-      score: 0,
-      rating: 1200,
-      rank: students.length + 1
-    };
-    setStudents([...students, student]);
-    setIsAddModalOpen(false);
-    setNewStudent({ 
-      name: "", rollNumber: "", department: "", email: "", 
-      platforms: { leetcode: "", codeforces: "", hackerrank: "" } 
-    });
+    try {
+      // Create student
+      const created = await apiFetch("/students", {
+        method: "POST",
+        body: JSON.stringify({
+          name: newStudent.name,
+          email: newStudent.email,
+          rollNumber: newStudent.rollNumber,
+          department: newStudent.department
+        })
+      });
+
+      // Update platforms via PUT if any exist
+      if (newStudent.platforms.leetcode || newStudent.platforms.codeforces || newStudent.platforms.hackerrank) {
+        await apiFetch(`/students/${created.id}`, {
+          method: "PUT",
+          body: JSON.stringify({
+            leetcode: newStudent.platforms.leetcode,
+            codeforces: newStudent.platforms.codeforces,
+            hackerrank: newStudent.platforms.hackerrank
+          })
+        });
+      }
+
+      await fetchStudents();
+      setIsAddModalOpen(false);
+      setNewStudent({ 
+        name: "", rollNumber: "", department: "", email: "", 
+        platforms: { leetcode: "", codeforces: "", hackerrank: "" } 
+      });
+    } catch (error) {
+      console.error("Failed to create student", error);
+      alert("Failed to create student");
+    }
   };
 
   const handleEditClick = (student: any) => {
-    setEditingStudent(student);
+    setEditingStudent({
+      ...student,
+      platforms: student.platformAccounts || { leetcode: "", codeforces: "", hackerrank: "" }
+    });
     setIsEditModalOpen(true);
   };
 
-  const handleSaveEdit = (e: React.FormEvent) => {
+  const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStudents(students.map(s => s.id === editingStudent.id ? editingStudent : s));
-    setIsEditModalOpen(false);
+    try {
+      // First update the core profile fields and stats
+      await apiFetch(`/students/${editingStudent.id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          name: editingStudent.name,
+          rollNumber: editingStudent.rollNumber,
+          score: editingStudent.score,
+          rating: editingStudent.rating,
+          rank: editingStudent.rank,
+          leetcode: editingStudent.platforms?.leetcode,
+          codeforces: editingStudent.platforms?.codeforces,
+          hackerrank: editingStudent.platforms?.hackerrank
+        })
+      });
+      
+      await fetchStudents();
+      setIsEditModalOpen(false);
+    } catch (error) {
+      console.error("Failed to update student", error);
+      alert("Failed to update student");
+    }
   };
 
   return (
@@ -83,71 +138,75 @@ export default function StudentsPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-gray-500 dark:text-gray-400">
-            <thead className="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-900 dark:text-gray-400">
-              <tr>
-                <th className="px-6 py-4 font-medium">Name</th>
-                <th className="px-6 py-4 font-medium">Roll Number</th>
-                <th className="px-6 py-4 font-medium">Department</th>
-                <th className="px-6 py-4 font-medium">Platforms</th>
-                <th className="px-6 py-4 font-medium">Status</th>
-                <th className="px-6 py-4 font-medium text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
-              {students.map((student) => (
-                <tr key={student.id} className="hover:bg-gray-50 dark:hover:bg-gray-900/50 transition-colors">
-                  <td className="px-6 py-4">
-                    <div className="flex flex-col">
-                      <span className="font-medium text-gray-900 dark:text-white">{student.name}</span>
-                      <span className="text-xs text-gray-500">{student.email}</span>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4">{student.rollNumber}</td>
-                  <td className="px-6 py-4">{student.department}</td>
-                  <td className="px-6 py-4">
-                    <div className="flex flex-col gap-1 text-xs">
-                      {student.platforms?.leetcode ? (
-                        <span className="text-amber-600 dark:text-amber-500">LC: {student.platforms.leetcode}</span>
-                      ) : (
-                        <span className="text-gray-300 dark:text-gray-600">-</span>
-                      )}
-                      {student.platforms?.codeforces ? (
-                        <span className="text-blue-600 dark:text-blue-500">CF: {student.platforms.codeforces}</span>
-                      ) : null}
-                      {student.platforms?.hackerrank ? (
-                        <span className="text-green-600 dark:text-green-500">HR: {student.platforms.hackerrank}</span>
-                      ) : null}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                      student.status === "Active" 
-                        ? "bg-green-100 text-green-800 dark:bg-green-500/10 dark:text-green-400" 
-                        : "bg-gray-100 text-gray-800 dark:bg-gray-500/10 dark:text-gray-400"
-                    }`}>
-                      {student.status}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <button 
-                      onClick={() => handleEditClick(student)}
-                      className="text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
-                    >
-                      <MoreHorizontal className="h-5 w-5" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {students.length === 0 && (
+          {isLoading ? (
+            <div className="p-12 text-center text-gray-500">Loading students...</div>
+          ) : (
+            <table className="w-full text-left text-sm text-gray-500 dark:text-gray-400">
+              <thead className="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-900 dark:text-gray-400">
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
-                    No students found. Add one to get started.
-                  </td>
+                  <th className="px-6 py-4 font-medium">Name</th>
+                  <th className="px-6 py-4 font-medium">Roll Number</th>
+                  <th className="px-6 py-4 font-medium">Department</th>
+                  <th className="px-6 py-4 font-medium">Platforms</th>
+                  <th className="px-6 py-4 font-medium">Status</th>
+                  <th className="px-6 py-4 font-medium text-right">Actions</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
+                {students.map((student) => (
+                  <tr key={student.id} className="hover:bg-gray-50 dark:hover:bg-gray-900/50 transition-colors">
+                    <td className="px-6 py-4">
+                      <div className="flex flex-col">
+                        <span className="font-medium text-gray-900 dark:text-white">{student.name}</span>
+                        <span className="text-xs text-gray-500">{student.email}</span>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">{student.rollNumber || "-"}</td>
+                    <td className="px-6 py-4">{student.department || "-"}</td>
+                    <td className="px-6 py-4">
+                      <div className="flex flex-col gap-1 text-xs">
+                        {student.platformAccounts?.leetcode ? (
+                          <span className="text-amber-600 dark:text-amber-500">LC: {student.platformAccounts.leetcode}</span>
+                        ) : (
+                          <span className="text-gray-300 dark:text-gray-600">-</span>
+                        )}
+                        {student.platformAccounts?.codeforces ? (
+                          <span className="text-blue-600 dark:text-blue-500">CF: {student.platformAccounts.codeforces}</span>
+                        ) : null}
+                        {student.platformAccounts?.hackerrank ? (
+                          <span className="text-green-600 dark:text-green-500">HR: {student.platformAccounts.hackerrank}</span>
+                        ) : null}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                        student.status === "Active" 
+                          ? "bg-green-100 text-green-800 dark:bg-green-500/10 dark:text-green-400" 
+                          : "bg-gray-100 text-gray-800 dark:bg-gray-500/10 dark:text-gray-400"
+                      }`}>
+                        {student.status || "Active"}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <button 
+                        onClick={() => handleEditClick(student)}
+                        className="text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+                      >
+                        <MoreHorizontal className="h-5 w-5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {students.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
+                      No students found. Add one to get started.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
 

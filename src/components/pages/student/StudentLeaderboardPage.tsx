@@ -5,7 +5,11 @@ import { motion } from "framer-motion";
 import { useStudent } from "@/hooks/useStudent";
 
 export default function StudentLeaderboardPage() {
-  const { leaderboard } = useStudent();
+  const { leaderboard, loading } = useStudent();
+
+  if (loading) {
+    return <div className="p-12 text-center text-gray-500">Loading leaderboard...</div>;
+  }
   const topStudents = [
     { rank: 1, name: "Alice Johnson", score: 2840, solved: 412, college: "MIT", icon: Crown, color: "text-yellow-500", bg: "bg-yellow-100 dark:bg-yellow-500/10" },
     { rank: 2, name: "Bob Smith", score: 2750, solved: 398, college: "Stanford", icon: Medal, color: "text-gray-400", bg: "bg-gray-100 dark:bg-gray-500/10" },
@@ -76,7 +80,7 @@ export default function StudentLeaderboardPage() {
                 <th className="px-6 py-4 font-medium">Rank</th>
                 <th className="px-6 py-4 font-medium">Student</th>
                 <th className="px-6 py-4 font-medium text-right">Score</th>
-                <th className="px-6 py-4 font-medium text-right">Problems Solved</th>
+                <th className="px-6 py-4 font-medium text-right">Rating</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
@@ -99,7 +103,7 @@ export default function StudentLeaderboardPage() {
                     </div>
                   </td>
                   <td className="px-6 py-4 text-right font-medium text-gray-900 dark:text-white">{peer.score}</td>
-                  <td className="px-6 py-4 text-right text-gray-600 dark:text-gray-400">{peer.solved}</td>
+                  <td className="px-6 py-4 text-right text-gray-600 dark:text-gray-400">{peer.rating}</td>
                 </tr>
               ))}
             </tbody>

@@ -8,6 +8,12 @@ import { useState, useRef, useEffect } from "react";
 
 export default function StudentProfilePage() {
   const { timeline, profile, loading, updateProfile } = useStudent();
+  const [isEditing, setIsEditing] = useState(false);
+
+  if (loading || !profile) {
+    return <div className="p-12 text-center text-gray-500">Loading your profile...</div>;
+  }
+
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [editForm, setEditForm] = useState({
@@ -21,7 +27,7 @@ export default function StudentProfilePage() {
       setEditForm({
         name: profile.name,
         college: profile.college,
-        bio: profile.bio
+        bio: profile.bio || ""
       });
     }
   }, [profile]);

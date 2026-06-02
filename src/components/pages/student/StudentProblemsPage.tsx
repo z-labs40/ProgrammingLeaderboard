@@ -6,8 +6,12 @@ import { useStudent } from "@/hooks/useStudent";
 import { useState } from "react";
 
 export default function StudentProblemsPage() {
-  const { problems, solveProblem } = useStudent();
+  const { problems, solveProblem, loading } = useStudent();
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+
+  if (loading) {
+    return <div className="p-12 text-center text-gray-500">Loading problems...</div>;
+  }
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const filteredProblems = activeFilter 
     ? problems.filter(p => p.difficulty === activeFilter || p.status === activeFilter)
@@ -112,15 +116,15 @@ export default function StudentProblemsPage() {
                   </td>
                   <td className="px-6 py-4">
                     <span className="font-medium text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                      {problem.id}. {problem.title}
+                      {problem.title}
                     </span>
                     <span className="ml-2 text-xs text-indigo-500 font-semibold">(+{problem.points} pts)</span>
                   </td>
-                  <td className="px-6 py-4">{problem.acceptance}</td>
+                  <td className="px-6 py-4">{problem.acceptance || "-"}</td>
                   <td className="px-6 py-4">
                     <span className={`font-medium ${
-                      problem.difficulty === "Easy" ? "text-green-600 dark:text-green-400" :
-                      problem.difficulty === "Medium" ? "text-yellow-600 dark:text-yellow-400" :
+                      problem.difficulty === "EASY" ? "text-green-600 dark:text-green-400" :
+                      problem.difficulty === "MEDIUM" ? "text-yellow-600 dark:text-yellow-400" :
                       "text-red-600 dark:text-red-400"
                     }`}>
                       {problem.difficulty}
@@ -128,7 +132,7 @@ export default function StudentProblemsPage() {
                   </td>
                   <td className="px-6 py-4">
                     <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800 dark:bg-gray-800 dark:text-gray-300">
-                      {problem.category}
+                      {problem.platform}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right">

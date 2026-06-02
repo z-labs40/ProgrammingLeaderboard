@@ -4,17 +4,35 @@ import { User, Mail, Building, MapPin, Calendar, Award, Star, Terminal, Globe, C
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { useStudent } from "@/hooks/useStudent";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 
 export default function StudentProfilePage() {
-  const { timeline, profile, updateProfile } = useStudent();
+  const { timeline, profile, loading, updateProfile } = useStudent();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [editForm, setEditForm] = useState({
-    name: profile.name,
-    college: profile.college,
-    bio: profile.bio
+    name: profile?.name || "",
+    college: profile?.college || "",
+    bio: profile?.bio || ""
   });
+
+  useEffect(() => {
+    if (profile) {
+      setEditForm({
+        name: profile.name,
+        college: profile.college,
+        bio: profile.bio
+      });
+    }
+  }, [profile]);
+
+  if (loading || !profile) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-indigo-600"></div>
+      </div>
+    );
+  }
 
   const icons = {
     Trophy: Trophy,

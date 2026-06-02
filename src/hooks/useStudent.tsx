@@ -45,6 +45,7 @@ interface StudentState {
   problems: Problem[];
   timeline: TimelineEvent[];
   leaderboard: Peer[];
+  loading: boolean;
   solveProblem: (problemId: number) => void;
   updateProfile: (updates: Partial<StudentState["profile"]>) => void;
 }
@@ -78,6 +79,7 @@ export function StudentProvider({ children }: { children: ReactNode }) {
   const [problems, setProblems] = useState<Problem[]>(initialProblems);
   const [timeline, setTimeline] = useState<TimelineEvent[]>(initialTimeline);
   const [leaderboard, setLeaderboard] = useState<Peer[]>(initialLeaderboard);
+  const [loading, setLoading] = useState(false);
   const [profile, setProfile] = useState({
     name: "Alex Developer",
     college: "University of Technology",
@@ -116,7 +118,7 @@ export function StudentProvider({ children }: { children: ReactNode }) {
     setProblems((prev) => {
       const problemIndex = prev.findIndex((p) => p.id === problemId);
       if (problemIndex === -1 || prev[problemIndex].status === "Solved") return prev;
-      
+
       const newProblems = [...prev];
       const problem = newProblems[problemIndex];
       problem.status = "Solved";
@@ -125,7 +127,7 @@ export function StudentProvider({ children }: { children: ReactNode }) {
       setProfile((currentProfile) => {
         const newScore = currentProfile.score + problem.points;
         const newSolvedCount = currentProfile.solvedCount + 1;
-        
+
         // Update leaderboard
         setLeaderboard((prevLb) => {
           const newLb = prevLb.map(p => {
@@ -163,7 +165,7 @@ export function StudentProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <StudentContext.Provider value={{ profile, problems, timeline, leaderboard, solveProblem, updateProfile }}>
+    <StudentContext.Provider value={{ profile, problems, timeline, leaderboard, loading, solveProblem, updateProfile }}>
       {children}
     </StudentContext.Provider>
   );

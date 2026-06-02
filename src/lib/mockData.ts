@@ -86,4 +86,11 @@ export const recentContests = [
   { id: 2, name: "Codeforces Round 945 (Div. 2)", platform: "Codeforces", date: "4 Days ago", participants: 89 },
   { id: 3, name: "LeetCode Biweekly Contest 131", platform: "LeetCode", date: "1 Week ago", participants: 120 },
   { id: 4, name: "Educational Codeforces Round 165", platform: "Codeforces", date: "2 Weeks ago", participants: 95 },
+  { id: 5, name: "HackerRank May CodeSprint", platform: "HackerRank", date: "3 Weeks ago", participants: 210 },
+];
+
+export const upcomingContests = [
+  { id: 101, name: "LeetCode Weekly Contest 399", platform: "LeetCode", date: "Tomorrow, 08:00 AM", registered: 45 },
+  { id: 102, name: "Codeforces Round 946 (Div. 2)", platform: "Codeforces", date: "In 3 Days", registered: 32 },
+  { id: 103, name: "HackerRank College Challenge", platform: "HackerRank", date: "Next Week", registered: 120 },
 ];

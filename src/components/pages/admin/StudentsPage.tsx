@@ -386,7 +386,7 @@ export default function StudentsPage() {
                     <input
                       required
                       type="text"
-                      value={editingStudent.rollNumber}
+                      value={editingStudent.rollNumber || ""}
                       onChange={(e) => setEditingStudent({ ...editingStudent, rollNumber: e.target.value })}
                       className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
                     />
@@ -400,7 +400,7 @@ export default function StudentsPage() {
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Score</label>
                       <input
                         type="number"
-                        value={editingStudent.score}
+                        value={editingStudent.score ?? ""}
                         onChange={(e) => setEditingStudent({ ...editingStudent, score: Number(e.target.value) })}
                         className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
                       />
@@ -409,7 +409,7 @@ export default function StudentsPage() {
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Rating</label>
                       <input
                         type="number"
-                        value={editingStudent.rating}
+                        value={editingStudent.rating ?? ""}
                         onChange={(e) => setEditingStudent({ ...editingStudent, rating: Number(e.target.value) })}
                         className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
                       />
@@ -418,7 +418,7 @@ export default function StudentsPage() {
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Rank</label>
                       <input
                         type="number"
-                        value={editingStudent.rank}
+                        value={editingStudent.rank ?? ""}
                         onChange={(e) => setEditingStudent({ ...editingStudent, rank: Number(e.target.value) })}
                         className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-950 dark:text-white bg-amber-50 dark:bg-amber-900/20"
                       />

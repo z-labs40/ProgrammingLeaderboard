@@ -10,9 +10,28 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
-import { performanceData } from "@/lib/mockData";
+import { performanceData as mockPerformanceData } from "@/lib/mockData";
+import { useState, useEffect } from "react";
+import { apiFetch } from "@/lib/api";
 
 export default function PerformanceChart() {
+  const [data, setData] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchPerformance = async () => {
+      try {
+        const response = await apiFetch("/analytics/performance");
+        setData(response);
+      } catch (error) {
+        console.warn("Analytics endpoint not ready, falling back to mock data");
+        setData(mockPerformanceData);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchPerformance();
+  }, []);
   return (
     <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-950">
       <div className="mb-6 flex items-center justify-between">
@@ -32,11 +51,16 @@ export default function PerformanceChart() {
       </div>
 
       <div className="h-[300px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart
-            data={performanceData}
-            margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-          >
+        {isLoading ? (
+          <div className="flex h-full items-center justify-center text-sm text-gray-500">
+            Loading performance data...
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart
+              data={data}
+              margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+            >
             <defs>
               <linearGradient id="colorLeetcode" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.3} />
@@ -104,8 +128,9 @@ export default function PerformanceChart() {
               fillOpacity={1}
               fill="url(#colorHackerrank)"
             />
-          </AreaChart>
-        </ResponsiveContainer>
+            </AreaChart>
+          </ResponsiveContainer>
+        )}
       </div>
     </div>
   );

@@ -45,6 +45,7 @@ interface StudentProfile {
   score: number;
   solvedCount: number;
   rating: number;
+  rank?: number;
   solvedProblems: any[];
   timelineEvents: TimelineEvent[];
 }

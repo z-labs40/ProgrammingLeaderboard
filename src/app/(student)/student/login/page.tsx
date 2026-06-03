@@ -3,18 +3,34 @@
 import Link from "next/link";
 import { Mail, Lock, ArrowRight, Code2 } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { apiFetch } from "@/lib/api";
 
 export default function StudentLoginPage() {
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+  const { login } = useAuth();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // Simulate API call
-    setTimeout(() => {
+    setError("");
+
+    const formData = new FormData(e.target as HTMLFormElement);
+    const email = formData.get("email");
+    const password = formData.get("password");
+
+    try {
+      const response = await apiFetch("/auth/student/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
+      
+      login(response.token, response.user);
+    } catch (err: any) {
+      setError(err.message || "Failed to login");
       setIsLoading(false);
-      window.location.href = "/student/dashboard";
-    }, 1000);
+    }
   };
 
   return (
@@ -43,6 +59,11 @@ export default function StudentLoginPage() {
           </div>
 
           <div className="mt-10">
+            {error && (
+              <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-500/10 dark:text-red-400">
+                {error}
+              </div>
+            )}
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
                 <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-100">

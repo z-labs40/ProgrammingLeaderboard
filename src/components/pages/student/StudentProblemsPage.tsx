@@ -9,13 +9,15 @@ export default function StudentProblemsPage() {
   const { problems, solveProblem, loading } = useStudent();
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  if (loading) {
-    return <div className="p-12 text-center text-gray-500">Loading problems...</div>;
-  }
+
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const filteredProblems = activeFilter 
     ? problems.filter(p => p.difficulty === activeFilter || p.status === activeFilter)
     : problems;
+
+  if (loading) {
+    return <div className="p-12 text-center text-gray-500">Loading problems...</div>;
+  }
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">

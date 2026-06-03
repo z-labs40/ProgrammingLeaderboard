@@ -62,13 +62,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // If not logged in and trying to access protected route
       if (!user && !isAuthRoute && pathname !== "/") {
         // Redirect to appropriate login
-        // Let's assume everyone goes to /login for now, or you can have separate logics
-        router.push("/login");
+        router.push("/student/login");
       }
       
       // If logged in as STUDENT and trying to access ADMIN routes
       if (user?.role === "STUDENT" && isAdminRoute) {
-        router.push("/");
+        router.push("/student/dashboard");
       }
     }
   }, [user, isLoading, pathname, router]);
@@ -82,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (newUser.role === "ADMIN") {
       router.push("/analytics"); // Go to admin dashboard
     } else {
-      router.push("/"); // Go to student dashboard
+      router.push("/student/dashboard"); // Go to student dashboard
     }
   };
 
@@ -91,7 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    router.push("/login");
+    router.push("/student/login");
   };
 
   return (

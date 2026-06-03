@@ -13,10 +13,10 @@ export default function StudentDashboard() {
     return <div className="p-12 text-center text-gray-500">Loading your dashboard...</div>;
   }
   const stats = [
-    { name: "Global Rank", value: "#142", icon: Trophy, color: "text-yellow-500", bg: "bg-yellow-500/10" },
-    { name: "Problems Solved", value: profile.solvedCount.toString(), icon: Code2, color: "text-blue-500", bg: "bg-blue-500/10" },
+    { name: "Global Rank", value: `#${profile?.rank || "N/A"}`, icon: Trophy, color: "text-yellow-500", bg: "bg-yellow-500/10" },
+    { name: "Problems Solved", value: (profile?.solvedCount || 0).toString(), icon: Code2, color: "text-blue-500", bg: "bg-blue-500/10" },
     { name: "Current Streak", value: "14 Days", icon: TrendingUp, color: "text-green-500", bg: "bg-green-500/10" },
-    { name: "Contest Rating", value: profile.rating.toString(), icon: Star, color: "text-indigo-500", bg: "bg-indigo-500/10" },
+    { name: "Contest Rating", value: (profile?.rating || 0).toString(), icon: Star, color: "text-indigo-500", bg: "bg-indigo-500/10" },
   ];
 
   const icons = {
